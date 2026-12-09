@@ -30,7 +30,7 @@ export function useCatalog() {
     load()
     if (!isConfigured) return
     // Sincronización en vivo: cualquier cambio del administrador recarga el catálogo
-    const ch = supabase.channel('catalog-live')
+    const ch = supabase.channel('catalog-live-' + Math.random().toString(36).slice(2))
     for (const table of ['products', 'product_variants', 'product_images', 'promotions'])
       ch.on('postgres_changes', { event: '*', schema: 'public', table }, () => load())
     ch.subscribe()
@@ -64,7 +64,7 @@ export function useSettings() {
       setS(o)
     })
     load()
-    const ch = supabase.channel('settings-live')
+    const ch = supabase.channel('settings-live-' + Math.random().toString(36).slice(2))
       .on('postgres_changes', { event: '*', schema: 'public', table: 'store_settings' }, load).subscribe()
     return () => { supabase.removeChannel(ch) }
   }, [])
